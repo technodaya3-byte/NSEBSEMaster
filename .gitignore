@@ -1,0 +1,18 @@
+# environment / secrets
+.env
+
+# build artifacts
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# logs
+*.log
+
+*.tsbuildinfo
