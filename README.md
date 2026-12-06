@@ -26,7 +26,8 @@ stockpulse/
 │   ├── 01-system-architecture.md
 │   ├── 02-er-diagram.md
 │   ├── 03-phase1-plan.md
-│   └── 04-roadmap.md
+│   ├── 04-roadmap.md
+│   └── 05-phase2-notes.md
 ├── docker-compose.yml  postgres + redis + backend + frontend
 └── .github/workflows/  CI (backend mvn verify, frontend build)
 ```
@@ -54,7 +55,7 @@ cd backend && mvn spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
-## Phase 1 (current): Foundation & Authentication
+## Phase 1: Foundation & Authentication
 
 - JWT login with **rotating refresh tokens** (SHA-256 at rest, family-based reuse detection)
 - Registration with email verification, forgot/reset password (dev mode prints links to logs)
@@ -66,10 +67,26 @@ cd frontend && npm install && npm run dev
 
 Full endpoint list and sample payloads: [docs/03-phase1-plan.md](docs/03-phase1-plan.md).
 
+## Phase 2: NSE/BSE Instrument Master
+
+- Official-exchange master file import (admin, multipart CSV) for **NSE and BSE equity masters**
+- **ISIN-first deduplication**: one company profile per ISIN; per-exchange symbols live in
+  `instrument_listings` with `UNIQUE (instrument_id, exchange_id)` and
+  `UNIQUE (exchange_id, exchange_symbol)` guards
+- Symbol-owner conflict detection before any write — a symbol already mapped to another ISIN
+  is rejected, never silently re-pointed
+- Idempotent re-imports (reactivation/status sync instead of duplicate rows)
+- Paged, filterable search API (`GET /api/v1/instruments`) with batch-fetched listings
+- Admin ingestion history (`ingestion_logs`) with counters, outcome, and duration
+- React `/stocks` directory page: debounced search, exchange/type filters, pagination,
+  skeleton loaders, empty/error states
+
+Import flow, sample payloads, and dedup tests: [docs/05-phase2-notes.md](docs/05-phase2-notes.md).
+
 ## Market Data Policy
 
 The platform never fabricates "live" prices. All market data flows through a
-`MarketDataProvider` SPI (Phase 2–3): licensed feeds when credentials are configured, and an
+`MarketDataProvider` SPI (Phase 3): licensed feeds when credentials are configured, and an
 explicitly-tagged **MOCK** provider for development/tests. Every quote records provider name,
 source timestamp, retrieval timestamp, and freshness (`LIVE` / `DELAYED` / `EOD`).
 
