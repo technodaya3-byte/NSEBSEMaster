@@ -60,3 +60,14 @@ app:
     base-url: ${SP_FRONTEND_URL:http://localhost:5173}
   email:
     mode: ${SP_EMAIL_MODE:console}
+  market:
+    provider: ${SP_MARKET_PROVIDER:MOCK}
+    fallback-provider: ${SP_MARKET_FALLBACK_PROVIDER:MOCK}
+    provider-attempts: ${SP_MARKET_ATTEMPTS:3}
+    provider-backoff-millis: ${SP_MARKET_BACKOFF_MS:200}
+    breaker-threshold: ${SP_MARKET_BREAKER_THRESHOLD:5}
+    breaker-open-millis: ${SP_MARKET_BREAKER_OPEN_MS:30000}
+    quote-ttl: ${SP_MARKET_QUOTE_TTL:PT15S}
+    refresh-interval-ms: ${SP_MARKET_REFRESH_MS:15000}
+    mock-source-delay-minutes: ${SP_MARKET_MOCK_DELAY_MIN:5}
+    holidays: ${SP_MARKET_HOLIDAYS:}

@@ -27,7 +27,8 @@ stockpulse/
 │   ├── 02-er-diagram.md
 │   ├── 03-phase1-plan.md
 │   ├── 04-roadmap.md
-│   └── 05-phase2-notes.md
+│   ├── 05-phase2-notes.md
+│   └── 06-phase3-notes.md
 ├── docker-compose.yml  postgres + redis + backend + frontend
 └── .github/workflows/  CI (backend mvn verify, frontend build)
 ```
@@ -68,7 +69,6 @@ cd frontend && npm install && npm run dev
 Full endpoint list and sample payloads: [docs/03-phase1-plan.md](docs/03-phase1-plan.md).
 
 ## Phase 2: NSE/BSE Instrument Master
-
 - Official-exchange master file import (admin, multipart CSV) for **NSE and BSE equity masters**
 - **ISIN-first deduplication**: one company profile per ISIN; per-exchange symbols live in
   `instrument_listings` with `UNIQUE (instrument_id, exchange_id)` and
@@ -83,10 +83,26 @@ Full endpoint list and sample payloads: [docs/03-phase1-plan.md](docs/03-phase1-
 
 Import flow, sample payloads, and dedup tests: [docs/05-phase2-notes.md](docs/05-phase2-notes.md).
 
+## Phase 3: Market Data
+
+- `MarketDataProvider` SPI with retries, fallback provider, and a circuit breaker
+- **MOCK provider** (dev/tests): deterministic, always tagged `DELAYED` with a backdated source
+  timestamp — mock data can never be presented as live; no financial data is fabricated
+- Quotes persisted per listing with provider code, source timestamp, retrieval timestamp and
+  `LIVE` / `DELAYED` / `EOD` freshness, plus a display-level staleness flag
+- Daily OHLCV history with lazy backfill (weekdays only, capped ~5 years) and 1D–5Y ranges
+- Market-hours service (09:15–15:30 IST, configurable holidays) gating a quote refresh
+  scheduler that broadcasts to **WebSocket** `/topic/quotes/{exchange}/{symbol}` (STOMP at `/ws`)
+- Market overview API: NIFTY/SENSEX cards, top gainers/losers, most active, advances/declines
+- React: dashboard market overview + stock detail page with candlestick + volume charts
+  (TradingView Lightweight Charts), range selector, freshness badges, live quote updates
+
+Full details and sample payloads: [docs/06-phase3-notes.md](docs/06-phase3-notes.md).
+
 ## Market Data Policy
 
 The platform never fabricates "live" prices. All market data flows through a
-`MarketDataProvider` SPI (Phase 3): licensed feeds when credentials are configured, and an
+`MarketDataProvider` SPI (Phase 4): licensed feeds when credentials are configured, and an
 explicitly-tagged **MOCK** provider for development/tests. Every quote records provider name,
 source timestamp, retrieval timestamp, and freshness (`LIVE` / `DELAYED` / `EOD`).
 

@@ -59,7 +59,13 @@ public class SecurityConfig {
                                 "/actuator/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
-                                "/v3/api-docs/**").permitAll()
+                                "/v3/api-docs/**",
+                                "/ws/**",
+                                "/topic/**",
+                                "/api/v1/instruments/**",
+                                "/api/v1/quotes/**",
+                                "/api/v1/historical-prices/**",
+                                "/api/v1/markets/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter,

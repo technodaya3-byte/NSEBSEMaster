@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { api, type ApiEnvelope } from '@/lib/api';
@@ -154,7 +155,18 @@ export function StocksPage() {
                         className="border-b border-border/60 last:border-0 hover:bg-muted/50"
                       >
                         <td className="py-2.5 pr-4">
-                          <div className="font-medium">{instrument.companyName}</div>
+                          <div className="font-medium">
+                            {instrument.listings.length > 0 ? (
+                              <Link
+                                className="hover:underline"
+                                to={`/stocks/${instrument.listings[0].exchangeCode}/${instrument.listings[0].symbol}`}
+                              >
+                                {instrument.companyName}
+                              </Link>
+                            ) : (
+                              instrument.companyName
+                            )}
+                          </div>
                           <div className="text-xs text-muted-foreground">
                             {instrument.listings
                               .map((listing) => `${listing.exchangeCode}: ${listing.symbol}`)

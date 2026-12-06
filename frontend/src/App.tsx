@@ -5,6 +5,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { StocksPage } from '@/pages/StocksPage';
+import { StockDetailPage } from '@/pages/StockDetailPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/stocks" element={<StocksPage />} />
+          <Route path="/stocks/:exchange/:symbol" element={<StockDetailPage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
